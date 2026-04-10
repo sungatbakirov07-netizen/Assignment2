@@ -13,10 +13,15 @@ class BankAccount {
 public class Main {
 
     static Scanner scanner = new Scanner(System.in);
-    static BankAccount account = new BankAccount("Ali", 150000);
+
+    //LinkedList
+    static LinkedList<BankAccount> accounts = new LinkedList<>();
+
     static Stack<String> history = new Stack<>();
 
     public static void main(String[] args) {
+        accounts.add(new BankAccount("Ali", 150000));
+
         mainMenu();
     }
 
@@ -57,7 +62,7 @@ public class Main {
             switch (choice) {
                 case 1 -> deposit();
                 case 2 -> withdraw();
-                case 3 -> System.out.println("Balance: " + account.balance);
+                case 3 -> showBalance();
                 case 4 -> viewLastTransaction();
                 case 5 -> undoTransaction();
                 case 6 -> {
@@ -79,7 +84,7 @@ public class Main {
             int choice = scanner.nextInt();
 
             switch (choice) {
-                case 1 -> System.out.println("Balance: " + account.balance);
+                case 1 -> showBalance();
                 case 2 -> withdraw();
                 case 3 -> {
                     return;
@@ -91,30 +96,43 @@ public class Main {
 
     //FUNCTIONS
 
+    static BankAccount getAccount() {
+        return accounts.get(0);
+    }
+
     static void deposit() {
+        BankAccount acc = getAccount();
+
         System.out.print("Enter amount: ");
         double amount = scanner.nextDouble();
 
-        account.balance += amount;
+        acc.balance += amount;
 
         history.push("Deposit " + amount);
 
-        System.out.println("New balance: " + account.balance);
+        System.out.println("New balance: " + acc.balance);
     }
 
     static void withdraw() {
+        BankAccount acc = getAccount();
+
         System.out.print("Enter amount: ");
         double amount = scanner.nextDouble();
 
-        if (account.balance >= amount) {
-            account.balance -= amount;
+        if (acc.balance >= amount) {
+            acc.balance -= amount;
 
             history.push("Withdraw " + amount);
 
-            System.out.println("New balance: " + account.balance);
+            System.out.println("New balance: " + acc.balance);
         } else {
             System.out.println("Not enough money!");
         }
+    }
+
+    static void showBalance() {
+        BankAccount acc = getAccount();
+        System.out.println("Balance: " + acc.balance);
     }
 
     static void viewLastTransaction() {
@@ -127,18 +145,19 @@ public class Main {
 
     static void undoTransaction() {
         if (!history.isEmpty()) {
+            BankAccount acc = getAccount();
             String last = history.pop();
 
             if (last.startsWith("Deposit")) {
                 double amount = Double.parseDouble(last.split(" ")[1]);
-                account.balance -= amount;
+                acc.balance -= amount;
             } else if (last.startsWith("Withdraw")) {
                 double amount = Double.parseDouble(last.split(" ")[1]);
-                account.balance += amount;
+                acc.balance += amount;
             }
 
             System.out.println("Transaction undone!");
-            System.out.println("Balance: " + account.balance);
+            System.out.println("Balance: " + acc.balance);
         } else {
             System.out.println("No transactions to undo.");
         }
